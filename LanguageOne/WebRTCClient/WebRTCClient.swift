@@ -158,10 +158,13 @@ class WebRTCClient: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDelegate 
   }
 
   /// Creates a peer connection, attaches the enabled local media and data channel.
-  private func makePeerConnectionWithLocalMedia(streamId: String) -> RTCPeerConnection {
+  private func makePeerConnectionWithLocalMedia(streamId: String) -> RTCPeerConnection? {
     let config = RTCConfiguration()
     config.iceServers = [RTCIceServer(urlStrings: WebRTCClient.iceServers)]
-    let pc = peerConnectionFactory.peerConnection(with: config, constraints: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), delegate: self)
+    guard let pc = peerConnectionFactory.peerConnection(with: config, constraints: RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil), delegate: self) else {
+      print("failed to create peer connection")
+      return nil
+    }
 
     if channels.video, let track = localVideoTrack {
       pc.add(track, streamIds: [streamId])

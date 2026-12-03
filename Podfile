@@ -8,7 +8,7 @@ target 'LanguageOne' do
   pod 'Firebase/Firestore'
   pod 'FirebaseFirestoreSwift'
   pod 'TinderSwipeView', '~> 1.1.8'
-  pod 'GoogleWebRTC'
+  pod 'WebRTC-lib'
   pod 'MaterialComponents/BottomAppBar'
 
   # Pods for LanguageOne
