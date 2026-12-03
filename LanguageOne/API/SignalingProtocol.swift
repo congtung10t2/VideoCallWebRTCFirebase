@@ -22,14 +22,7 @@ protocol SignalingWebRTC {
 
 class SignalingClient: SignalingProtocol {
   func sendMessage(signalingMessage: SignalingMessage) {
-    do {
-        let data = try JSONEncoder().encode(signalingMessage)
-        let message = String(data: data, encoding: String.Encoding.utf8)!
-     
-        
-    }catch{
-        print(error)
-    }
+    // Not used by the Firestore path; messages are sent through DataManager.
   }
   
   func receivedMessage(signalingMessage: SignalingMessage) {
@@ -43,7 +36,8 @@ class SignalingClient: SignalingProtocol {
 }
 extension SignalingClient: SignalingWebRTC {
   func sendCandidate(recipentId: String, iceCandidate: RTCIceCandidate) {
-    let candidate = Candidate(sdp: iceCandidate.sdp, sdpMLineIndex: iceCandidate.sdpMLineIndex, sdpMid: iceCandidate.sdpMid!)
+    guard let sdpMid = iceCandidate.sdpMid else { return }
+    let candidate = Candidate(sdp: iceCandidate.sdp, sdpMLineIndex: iceCandidate.sdpMLineIndex, sdpMid: sdpMid)
     let signalingMessage = SignalingMessage(type: .candidate, sessionDescription: nil, candidate: candidate, receivedId: recipentId, senderId: DeviceData.udid)
     DataManager.shared.sendCandidate(message: signalingMessage) { error in
       

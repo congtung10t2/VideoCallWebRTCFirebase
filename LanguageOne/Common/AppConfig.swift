@@ -7,20 +7,9 @@
 //
 
 import Foundation
-class AppConfig {
-  class Notifications {
-    static let RTCMessage = NSNotification.Name("RTCMessage")
-    static func fromString(description: String) -> Notification.Name {
-      switch description {
-      case "offer":
-        return RTCMessage
-      case "answer":
-        return RTCMessage
-      case "candidate":
-        return RTCMessage
-      default:
-        return RTCMessage
-      }
-    }
+
+enum AppConfig {
+  enum Notifications {
+    static let RTCMessage = Notification.Name("RTCMessage")
   }
 }

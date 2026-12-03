@@ -10,7 +10,7 @@ import Foundation
 import AVFoundation
 import WebRTC
 
-protocol WebRTCProtocol: class {
+protocol WebRTCProtocol: AnyObject {
   func setupWebRTC(localView: RTCEAGLVideoView, remoteView: RTCEAGLVideoView)
   func receivedOffer(signalingMessage: SignalingMessage)
   func captureBuffer(buffer: CMSampleBuffer)
@@ -34,14 +34,12 @@ extension WebRTCController: WebRTCProtocol {
     client.renderLocalVideo(to: localView)
     client.renderRemoteVideo(to: remoteView)
     client.delegate = self
-    #if targetEnvironment(simulator)
-      // your simulator code
-    #else
-        cameraSession.setupSession()
-        cameraSession.delegate = self
+    #if !targetEnvironment(simulator)
+    // The simulator uses the bundled sample video instead of the camera.
+    cameraSession.delegate = self
+    cameraSession.setupSession()
     #endif
-        
-    
+
     client.setup(videoTrack: true, audioTrack: true, dataChannel: true)
   }
   
@@ -60,8 +58,8 @@ extension WebRTCController: WebRTCProtocol {
   }
   
   func receivedOffer(signalingMessage: SignalingMessage) {
-    
-    client.receiveOffer(offerSDP: RTCSessionDescription(type: .offer, sdp: (signalingMessage.sessionDescription?.sdp)!), onCreateAnswer: {(answerSDP: RTCSessionDescription) -> Void in
+    guard let sdp = signalingMessage.sessionDescription?.sdp else { return }
+    client.receiveOffer(offerSDP: RTCSessionDescription(type: .offer, sdp: sdp), onCreateAnswer: { answerSDP in
       if let senderId = signalingMessage.senderId {
         self.client.recipentId = senderId
         self.sendAnswer(recipentId: senderId, sessionDescription: answerSDP)
@@ -84,7 +82,8 @@ extension WebRTCController: WebRTCProtocol {
   }
   
   func receivedAnswer(signalingMessage: SignalingMessage) {
-    client.receiveAnswer(answerSDP: RTCSessionDescription(type: .answer, sdp: (signalingMessage.sessionDescription?.sdp)!))
+    guard let sdp = signalingMessage.sessionDescription?.sdp else { return }
+    client.receiveAnswer(answerSDP: RTCSessionDescription(type: .answer, sdp: sdp))
   }
   
 }

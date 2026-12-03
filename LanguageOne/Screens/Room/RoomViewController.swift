@@ -16,8 +16,8 @@ final class RoomViewController: UIViewController {
   func getAllRoom() -> [RoomId] {
     return lastRoom
   }
-  func calulateRooms() {
-    self.lastRoom = DataManager.shared.listRoom.map { RoomId(id: $0.key, room: $0.value) }
+  func calculateRooms() {
+    lastRoom = DataManager.shared.listRoom.map { RoomId(id: $0.key, room: $0.value) }
   }
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -57,11 +57,11 @@ final class RoomViewController: UIViewController {
   }
   override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
     if keyPath == "listRoom" {
-          DispatchQueue.main.async {[weak self] in
-            guard let self = self else { return }
-            self.calulateRooms()
-            self.tableView.reloadData()
-          }
+      DispatchQueue.main.async { [weak self] in
+        guard let self = self else { return }
+        self.calculateRooms()
+        self.tableView.reloadData()
+      }
     }
   }
 }
